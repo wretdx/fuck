@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مزايا أن تكون خجولاً</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg1:#ffc9e3;--bg2:#b9e6ff;--ink:#3b2a63;--card:#fff4f9;--cbg:#e6f6ff;--gl:#9a88cc;--pink:#ff7eb6;--blue:#5ec8ff;--ok:#2fc77a;--bad:#ff4f66;--sh:rgba(59,42,99,.25)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2a1240;--bg2:#0b2745;--ink:#f3e6ff;--card:#241540;--cbg:#170d2b;--gl:#7a68b8;--sh:rgba(0,0,0,.45)}}
+:root[data-theme="dark"]{--bg1:#2a1240;--bg2:#0b2745;--ink:#f3e6ff;--card:#241540;--cbg:#170d2b;--gl:#7a68b8;--sh:rgba(0,0,0,.45)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;color:var(--ink);font-family:"Cairo","Tahoma","Segoe UI",sans-serif;font-size:20px;
+background:linear-gradient(180deg,var(--bg1),var(--bg2));position:relative;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:conic-gradient(rgba(255,255,255,.12) 25%,transparent 0 50%,rgba(255,255,255,.12) 0 75%,transparent 0) 0 0/16px 16px}
+.box{position:relative;width:min(460px,100%);padding:30px 22px 26px;text-align:center;background:var(--card);
+box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),10px 10px 0 0 var(--sh)}
+canvas#m{display:block;margin:0 auto 6px;image-rendering:pixelated;width:130px;height:95px}
+h1{margin:0 0 8px;font-size:30px;line-height:1.5;font-weight:800;color:var(--pink);text-shadow:3px 3px 0 var(--ink)}
+.sub{margin:0 0 22px;color:var(--gl)}
+.scr{display:none}.scr.on{display:block}
+.prog{margin:0 0 14px;color:var(--gl);font-size:16px}
+.q{margin:0 0 24px;font-size:26px;line-height:1.6;font-weight:800;min-height:92px;display:flex;align-items:center;justify-content:center}
+.row{display:flex;gap:16px;justify-content:center;margin-bottom:6px}
+.pb{font:inherit;font-weight:800;font-size:22px;color:#fff;background:var(--pink);border:0;cursor:pointer;padding:8px 26px;margin:4px;border-radius:0;min-width:110px;
+box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),0 8px 0 0 var(--ink);text-shadow:2px 2px 0 rgba(59,42,99,.5)}
+.pb.b{background:var(--blue)}
+.pb:active{transform:translateY(4px);box-shadow:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink)}
+.pb[disabled]{pointer-events:none;opacity:.55}
+.pb.ok{background:var(--ok)}.pb.bad{background:var(--bad)}
+#fb{min-height:44px;margin:18px 0 10px;font-size:20px;font-weight:800}
+#fb.ok{color:var(--ok)}#fb.bad{color:var(--bad)}
+#next{display:none}
+.res{font-size:36px;font-weight:800;margin:0 0 6px;color:var(--ok);text-shadow:3px 3px 0 var(--ink)}
+.res.bad{color:var(--bad)}
+.big{margin:0 0 22px;font-size:28px;font-weight:800}
+.shake{animation:sk .35s steps(4)}
+@keyframes sk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+canvas#fx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+</head>
+<body>
+<main class="box" id="box">
+<canvas id="m" width="130" height="95" role="img" aria-label="قطة بكسل خجولة"></canvas>
+
+<section class="scr on" id="s0">
+<h1>مزايا أن تكون خجولاً</h1>
+<p class="sub">اختبار من سؤالين فقط</p>
+<button class="pb" id="start">ابدأ</button>
+</section>
+
+<section class="scr" id="s1">
+<p class="prog" id="prog"></p>
+<p class="q" id="q"></p>
+<div class="row"><button class="pb b" id="yes">نعم</button><button class="pb" id="no">لا</button></div>
+<div id="fb" role="status" aria-live="polite"></div>
+<button class="pb b" id="next">التالي</button>
+</section>
+
+<section class="scr" id="s2">
+<p class="res" id="rt"></p>
+<p class="big" id="rs"></p>
+<button class="pb b" id="again">إعادة</button>
+</section>
+</main>
+<canvas id="fx"></canvas>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var Q=[{q:'هل نكحت من قبل؟',a:true},{q:'هل تلبس كلوت سبونج بوب؟',a:true}];
+var i=0,score=0,done=false,mood='n',tk=0,ac,S=5,pal=['#ff7eb6','#5ec8ff','#ffd76a','#ffffff','#ffc2e2'];
+var m=$('m'),c=m.getContext('2d'),fx=$('fx'),f=fx.getContext('2d'),P=[],run=false;
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function beep(fr,d,t,v,sl){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=t||'square';o.frequency.setValueAtTime(fr,n);if(sl)o.frequency.exponentialRampToValueAtTime(sl,n+d);g.gain.setValueAtTime(v||.05,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
+var B='k'+'w'.repeat(13)+'k.',B2='k'+'wwp'+'w'.repeat(10)+'k.',B3='.k'+'w'.repeat(12)+'k.',B4='.'+'k'.repeat(14)+'.';
+var CAT=['.........kk..kk.','.........kpkkpk.','........kwwwwwwk','........kwewwewk','........kwwwwwwk','........kwwwwpwk',B4,B,B2,B,B3,B4];
+function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function drawCat(){var ink=cssv('--ink'),P2={k:ink,w:'#fff4f9',p:'#ff7eb6',e:'#3b2a63'},bob=(tk>>1)&1,x=30,y=8+bob*S;
+c.clearRect(0,0,130,95);
+var wg=(tk>>1)&1;rect(x-2*S,y+(2+wg)*S,2*S,6*S,ink);rect(x-S,y+(3+wg)*S,S,5*S,'#fff4f9');
+for(var r=0;r<CAT.length;r++)for(var q=0;q<16;q++){var ch=CAT[r][q];if(ch!=='.')rect(x+q*S,y+r*S,S,S,P2[ch])}
+[2,4,10,12].forEach(function(cl){rect(x+cl*S,y+12*S,2*S,3*S,'#fff4f9');rect(x+cl*S,y+14*S,2*S,S,ink)});
+if(mood==='b'||mood==='h'){rect(x+8*S,y+4*S,2*S,S,'#ff7eb6');rect(x+14*S,y+4*S,S,S,'#ff7eb6')}
+if(mood==='h'){rect(x+8*S,y+2*S,4*S,3*S,ink);rect(x+9*S,y+3*S,3*S,S+S,'#fff4f9');rect(x+12*S,y+2*S,4*S,3*S,ink);rect(x+12*S,y+3*S,3*S,S+S,'#fff4f9')}
+if(mood==='s'){rect(x+13*S,y+4*S,S,2*S,'#5ec8ff');rect(x+10*S,y+3*S,S,S,'#fff4f9')}}
+setInterval(function(){tk++;drawCat()},380);drawCat();
+function show(id){['s0','s1','s2'].forEach(function(n){$(n).classList.toggle('on',n===id)})}
+function ask(){done=false;$('prog').textContent='السؤال '+(i+1)+' من '+Q.length;$('q').textContent=Q[i].q;$('fb').textContent='';$('fb').className='';
+['yes','no'].forEach(function(n){var b=$(n);b.disabled=false;b.classList.remove('ok','bad')});$('next').style.display='none';mood='n'}
+function answer(v){if(done)return;done=true;var ok=v===Q[i].a,fb=$('fb');
+$('yes').disabled=$('no').disabled=true;$(Q[i].a?'yes':'no').classList.add('ok');
+if(ok){score++;fb.textContent='إجابة صحيحة!';fb.className='ok';mood='b';beep(660,.1,'square',.05);setTimeout(function(){beep(990,.16,'square',.05)},110)}
+else{$(v?'yes':'no').classList.add('bad');fb.textContent='إجابة خاطئة! الصحيحة: '+(Q[i].a?'نعم':'لا');fb.className='bad';mood='s';beep(220,.25,'sawtooth',.07,80);$('box').classList.remove('shake');void $('box').offsetWidth;$('box').classList.add('shake')}
+$('next').textContent=i===Q.length-1?'النتيجة':'التالي';$('next').style.display='inline-block'}
+function result(){show('s2');var all=score===Q.length,rt=$('rt');
+rt.textContent=all?'ممتاز!':'للأسف!';rt.className='res'+(all?'':' bad');
+$('rs').textContent=all?'أصبحت خجولاً':'لم تصبح خجولاً بعد';
+if(all){mood='h';celebrate();[523,659,784,1047].forEach(function(n,j){setTimeout(function(){beep(n,.16,'square',.05)},j*120)})}else mood='s'}
+function fit(){fx.width=innerWidth;fx.height=innerHeight}fit();addEventListener('resize',fit);
+function celebrate(){for(var k=0;k<110;k++)P.push({x:Math.random()*innerWidth,y:-10-Math.random()*200,vx:Math.random()-.5,vy:1.5+Math.random()*2,s:4+(Math.random()*3|0)*2,c:pal[k%5],l:280,h:k%6===0});go()}
+function go(){if(!run){run=true;requestAnimationFrame(tick)}}
+var HR=['0110110','1111111','1111111','0111110','0011100','0001000'];
+function tick(){f.clearRect(0,0,fx.width,fx.height);P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.l--;f.fillStyle=p.c;
+if(p.h){for(var r=0;r<6;r++)for(var q=0;q<7;q++)if(HR[r][q]==='1')f.fillRect((p.x+q*3)|0,(p.y+r*3)|0,3,3)}else f.fillRect(p.x|0,p.y|0,p.s,p.s)});
+P=P.filter(function(p){return p.l>0&&p.y<fx.height+10});if(P.length)requestAnimationFrame(tick);else{run=false;f.clearRect(0,0,fx.width,fx.height)}}
+$('start').addEventListener('click',function(){beep(523,.08);i=0;score=0;show('s1');ask()});
+$('yes').addEventListener('click',function(){answer(true)});
+$('no').addEventListener('click',function(){answer(false)});
+$('next').addEventListener('click',function(){beep(440,.05);if(i<Q.length-1){i++;ask()}else result()});
+$('again').addEventListener('click',function(){P=[];i=0;score=0;mood='n';show('s1');ask()});
+})();
+</script>
+</body>
+</html>
